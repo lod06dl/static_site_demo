@@ -18,25 +18,24 @@ class TestTextNode(unittest.TestCase):
         node2 = TextNode("This is text", TextType.ITALIC, url="https://www.google.com")
         self.assertEqual(node, node2)
 
-
     def test_eq_empty(self):
-        node = TextNode("", TextType.PLAIN)
-        node2 = TextNode("", TextType.PLAIN)
+        node = TextNode("", TextType.TEXT)
+        node2 = TextNode("", TextType.TEXT)
         self.assertEqual(node, node2)
 
     def test_diff_types(self):
-        node = TextNode("This is text", TextType.PLAIN)
+        node = TextNode("This is text", TextType.TEXT)
         node2 = TextNode("This is text", TextType.ITALIC)
         self.assertNotEqual(node, node2)
 
     def test_diff_texts(self):
-        node = TextNode("This is text", TextType.PLAIN)
-        node2 = TextNode("This a different text", TextType.PLAIN)
+        node = TextNode("This is text", TextType.TEXT)
+        node2 = TextNode("This a different text", TextType.TEXT)
         self.assertNotEqual(node, node2)
 
     def test_diff_urls(self):
-        node = TextNode("This is text", TextType.PLAIN)
-        node2 = TextNode("This is text", TextType.PLAIN, url="https://www.google.com")
+        node = TextNode("This is text", TextType.TEXT)
+        node2 = TextNode("This is text", TextType.TEXT, url="https://www.google.com")
         self.assertNotEqual(node, node2)
 
 

@@ -1,4 +1,5 @@
 from typing import override
+from collections.abc import Iterable
 
 
 class HTMLNode:
@@ -48,6 +49,28 @@ class LeafNode(HTMLNode):
             return self.value
         else:
             return f"<{self.tag}{self.props_to_html()}>{self.value}</{self.tag}>"
+
+    def __repr__(self):
+        return f"HTMLNode({self.tag}, {self.value},  {self.props})"
+
+
+class ParentNode(HTMLNode):
+    def __init__(self, tag: str, children: HTMLNode | list, props: dict | None = None):
+        super().__init__(tag=tag, children=children, props=props, value=None)
+
+    def to_html(self) -> str:
+        if not self.tag:
+            raise ValueError("No tag provided.")
+        elif not self.children:
+            raise ValueError("No children provided.")
+        else:
+            if isinstance(self.children, (list, tuple)):
+                iter_child = [c.to_html() for c in self.children]
+            else:
+                iter_child = [self.children]
+            return (
+                f"<{self.tag}{self.props_to_html()}>{''.join(iter_child)}</{self.tag}>"
+            )
 
     def __repr__(self):
         return f"HTMLNode({self.tag}, {self.value},  {self.props})"
