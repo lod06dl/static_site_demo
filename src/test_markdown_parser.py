@@ -1,6 +1,6 @@
 import unittest
 from textnode import TextNode, TextType, text_node_to_html_node
-from markdown_parser import split_nodes_delimiter
+from markdown_parser import split_nodes_delimiter, extract_markdown_links, extract_markdown_images, split_nodes_links, split_nodes_images
 
 
 class TestMarkdownParser(unittest.TestCase):
@@ -58,11 +58,68 @@ class TestMarkdownParser(unittest.TestCase):
             TextType.BOLD,
         )
         self.assertEqual(list1, list2)
+        
+    def test_eq_image(self):
+        text = "This is text with a ![rick roll!](https://i.imgur.com/aKaOqIh.gif) and ![obi@wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        img_sets = [("rick roll!", "https://i.imgur.com/aKaOqIh.gif"), ("obi@wan", "https://i.imgur.com/fJRm4Vk.jpeg")]       
+        self.assertEqual(extract_markdown_images(text), img_sets)
+
+    def test_eq_image(self):
+        text = "This is text with a link [to boot dev!](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+        link_sets = [("to boot dev!", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
+        self.assertEqual(extract_markdown_links(text), link_sets)
+
+    def test_split_images(self):
+        node = TextNode(
+            "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_images([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with an ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" and another ", TextType.TEXT),
+                TextNode(
+                    "second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"
+                ),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_straight(self):
+        node = TextNode(
+            "This is text with a link [to boot dev!](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_links([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a link ", TextType.TEXT),
+                TextNode("to boot dev!", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev"),
+            ],
+            new_nodes,
+        )
 
 
-
-
-
+    def test_split_links_with_ending(self):
+        node = TextNode(
+            "This is text with a link [to boot dev!](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)!",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_links([node])
+        self.assertListEqual(
+            [
+                TextNode("This is text with a link ", TextType.TEXT),
+                TextNode("to boot dev!", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev"),
+                TextNode("!", TextType.TEXT),
+            ],
+            new_nodes,
+        )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 from textnode import TextNode, TextType
+import re
 
 
 def split_nodes_delimiter(
@@ -19,5 +20,49 @@ def split_nodes_delimiter(
 
             else:
                 raise Exception("Invalid Markdown, delimiter not closed")
+    return l_text_nodes
 
+def extract_markdown_images(text):
+    return re.findall(r"\!\[([^\]]+)\]\(([^\)]+)\)",text)
+
+def extract_markdown_links(text):
+    return re.findall(r"(?<!\!)\[([^\]]+)\]\(([^\)]+)\)",text)
+
+
+
+def split_nodes_links(old_nodes: list[TextNode]) -> list[TextNode]:
+    l_text_nodes = []
+    for ond in old_nodes:
+        txt = ond.text
+        lnks = extract_markdown_links(txt)
+        if lnks and (ond.text_type==TextType.TEXT):
+            for lnk in lnks:
+                sections = txt.split(f"[{lnk[0]}]({lnk[1]})", 1)
+                if len(sections[0])>0:
+                    l_text_nodes.append(TextNode(text=sections[0],text_type=TextType.TEXT))
+                l_text_nodes.append(TextNode(text = lnk[0], text_type = TextType.LINK, url=lnk[1]))
+                txt = sections[1]
+            if len(txt)>0:
+                l_text_nodes.append(TextNode(text=txt,text_type=TextType.TEXT))
+        else:
+            l_text_nodes.append(ond)
+    return l_text_nodes
+
+
+def split_nodes_images(old_nodes: list[TextNode]) -> list[TextNode]:
+    l_text_nodes = []
+    for ond in old_nodes:
+        txt = ond.text
+        lnks = extract_markdown_images(txt)
+        if lnks and (ond.text_type==TextType.TEXT):
+            for lnk in lnks:
+                sections = txt.split(f"![{lnk[0]}]({lnk[1]})", 1)
+                if len(sections[0])>0:
+                    l_text_nodes.append(TextNode(text=sections[0],text_type=TextType.TEXT))
+                l_text_nodes.append(TextNode(text = lnk[0], text_type = TextType.IMAGE, url=lnk[1]))
+                txt = sections[1]
+            if len(txt)>0:
+                l_text_nodes.append(TextNode(text=txt,text_type=TextType.TEXT))
+        else:
+            l_text_nodes.append(ond)
     return l_text_nodes
