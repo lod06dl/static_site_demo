@@ -66,3 +66,12 @@ def split_nodes_images(old_nodes: list[TextNode]) -> list[TextNode]:
         else:
             l_text_nodes.append(ond)
     return l_text_nodes
+
+
+def text_to_textnodes(txt):
+    lst=[TextNode(txt, TextType.TEXT)]
+    for delimiter, text_type in [("**", TextType.BOLD), ("_", TextType.ITALIC), ("`", TextType.CODE)]:
+        lst = split_nodes_delimiter(lst, delimiter, text_type)
+    lst = split_nodes_images(lst)
+    lst = split_nodes_links(lst)
+    return lst
