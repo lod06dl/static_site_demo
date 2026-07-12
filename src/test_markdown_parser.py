@@ -1,6 +1,7 @@
 import unittest
 from textnode import TextNode, TextType, text_node_to_html_node
 from markdown_parser import split_nodes_delimiter, extract_markdown_links, extract_markdown_images, split_nodes_links, split_nodes_images, text_to_textnodes
+from markdown_parser import markdown_to_blocks
 
 
 class TestMarkdownParser(unittest.TestCase):
@@ -153,6 +154,52 @@ class TestMarkdownParser(unittest.TestCase):
             TextNode("link", TextType.LINK, "https://boot.dev"),
         ]
         self.assertListEqual(text_to_textnodes(txt),new_nodes)
+
+    def test_markdown_to_blocks(self):
+        md = """
+            This is **bolded** paragraph
+
+            This is another paragraph with _italic_ text and `code` here
+            This is the same paragraph on a new line
+
+            - This is a list
+            - with items
+        """
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(
+            blocks,
+            [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+            ],
+        )
+
+    def test_markdown_to_blocks_excessive_new_lines(self):
+        md = """
+            This is **bolded** paragraph
+
+
+
+            This is another paragraph with _italic_ text and `code` here
+            This is the same paragraph on a new line
+
+            - This is a list
+            - with items
+              
+
+
+        """
+        blocks = markdown_to_blocks(md)
+        self.assertEqual(
+            blocks,
+            [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+            ],
+        )
+
 
 
 

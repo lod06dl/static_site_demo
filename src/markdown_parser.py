@@ -75,3 +75,9 @@ def text_to_textnodes(txt):
     lst = split_nodes_images(lst)
     lst = split_nodes_links(lst)
     return lst
+
+
+def markdown_to_blocks(markdown):
+    l_mkdn = markdown.split('\n\n')
+    l_mkdn = [re.sub(r'\n\s+','\n',blck.strip()) for blck in l_mkdn if blck.strip() != ""]
+    return(l_mkdn)
